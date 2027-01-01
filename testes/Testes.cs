@@ -120,6 +120,43 @@ static class Testes
         Igual("falta horas", Textos.Falta(TimeSpan.FromMinutes(125)), "2h05");
         Igual("falta minutos", Textos.Falta(TimeSpan.FromSeconds(890)), "15 min");
 
+        // Falta de login x formato não reconhecido.
+        Igual("pede login", Interprete.PedeLogin("Not logged in · Please run /login"), true);
+        Igual("só custo pede login", Interprete.PedeLogin("Estimated cost: $0.0000"), true);
+        Igual("formato novo é falha", Interprete.PedeLogin("Session: 5% consumed"), false);
+        Igual("saída vazia é falha", Interprete.PedeLogin(""), false);
+
+        // Temas: 22, sem id repetido; desconhecido cai em Barras.
+        Dictionary<string, bool> ids = new Dictionary<string, bool>();
+        foreach (Visual x in Visual.Todos) ids[x.Id] = true;
+        Igual("temas", ids.Count + "/" + Visual.Todos.Length, "22/22");
+        Igual("tema desconhecido", Visual.Achar("nao-existe").Id, "barras");
+
+        // config.txt em pasta temporária.
+        string pasta = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tokimetro-teste-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(pasta);
+        try
+        {
+            Config a = new Config(pasta);
+            Igual("config padrão", a.Visual + " " + a.Cor + " " + a.NoTopo, "barras escuro True");
+            a.Visual = "torre"; a.Cor = "papel"; a.X = -120; a.Y = 8; a.NoTopo = false; a.Salvar();
+            Config b = new Config(pasta);
+            Igual("config gravada", b.Visual + " " + b.Cor + " " + b.X + " " + b.Y + " " + b.NoTopo, "torre papel -120 8 False");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(pasta, "config.txt"),
+                "tema=xyz\ncor=xyz\nhud-x=abc\nlixo\nmostrar-claude=0\nmostrar-codex=0\n");
+            Config d = new Config(pasta);
+            Igual("config inválida", d.Visual + " " + d.Cor + " " + d.X.HasValue + " " + d.MostrarClaude, "barras escuro False True");
+
+            Config.RegistrarErro("primeiro", pasta);
+            Config.RegistrarErro("segundo", pasta);
+            string erros = System.IO.File.ReadAllText(System.IO.Path.Combine(pasta, "erro.txt"));
+            Igual("erros acumulam", erros.Contains("primeiro") && erros.Contains("segundo"), true);
+            Config.RegistrarErro(new string('x', 100000), pasta);
+            Igual("erro.txt limitado",
+                System.IO.File.ReadAllText(System.IO.Path.Combine(pasta, "erro.txt")).Length, 64 * 1024);
+        }
+        finally { System.IO.Directory.Delete(pasta, true); }
+
         Console.WriteLine(total - falhas + " de " + total + " testes passaram");
         return falhas == 0 ? 0 : 1;
     }

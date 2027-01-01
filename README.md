@@ -6,7 +6,7 @@
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge)
 ![C#](https://img.shields.io/badge/C%23-.NET%204.8-512BD4?style=for-the-badge)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.8.0-d97757?style=for-the-badge)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.9.0-d97757?style=for-the-badge)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3fb6a0?style=for-the-badge)](LICENSE)
 
 **Widget flutuante que mostra quanto você já usou do Claude e do ChatGPT / Codex.**<br>
@@ -44,7 +44,7 @@ Sessão de 5 h e semana, sem abrir site nem terminal.
 
 <img src="docs/tela-configuracoes.jpg" alt="Janela de configurações" width="540">
 
-<sub>Capturas reais. Os ícones do widget são arquivos locais, fora do repositório.</sub>
+<sub>Capturas reais, com ícones locais opcionais. Sem eles, o widget usa ícones próprios.</sub>
 
 </div>
 
@@ -82,6 +82,14 @@ codex login
 
 ### 3. Baixar o Tokímetro
 
+**Opção rápida:** baixe `Tokimetro.exe` em [Releases](https://github.com/anderson-fogaca/tokimetro/releases/latest) e vá ao passo 5. Para conferir o arquivo, compare com `Tokimetro.exe.sha256`:
+
+```bat
+certutil -hashfile Tokimetro.exe SHA256
+```
+
+**Ou compile você mesmo:**
+
 Com Git:
 
 ```bat
@@ -100,11 +108,11 @@ Dê dois cliques em `compilar.cmd`. Ele usa o compilador C# do próprio Windows 
 Execute `Tokimetro.exe`. Para abrir junto com o Windows: botão direito → **Iniciar com o Windows**.
 
 > [!NOTE]
-> O executável não é assinado. Se o SmartScreen avisar, confira que foi você quem compilou e escolha **Mais informações → Executar assim mesmo**.
+> O executável não é assinado. Se o SmartScreen avisar, compile você mesmo ou confira o SHA256 do download, depois escolha **Mais informações → Executar assim mesmo**.
 
 ### Logotipos (opcional)
 
-O repositório não inclui os logotipos das marcas. Sem eles, o widget mostra um ponto colorido. Para usar ícones, coloque `logo-claude.png` e `logo-codex.png` (PNG com fundo transparente) ao lado do `.exe`, respeitando as regras de marca de cada empresa.
+O repositório não inclui os logotipos das marcas. Sem eles, o widget mostra ícones próprios (C e G). Para trocar, coloque `logo-claude.png` e `logo-codex.png` (PNG com fundo transparente) ao lado do `.exe`, respeitando as regras de marca de cada empresa.
 
 ## 🖱️ Como usar
 
@@ -238,20 +246,19 @@ C# com WinForms, sem dependências externas.
 
 | Caminho | Conteúdo |
 |---|---|
-| `src/Widget.cs` | Janela, bandeja, menu, temas |
+| `src/Widget*.cs` | Janela, menu, bandeja, desenho dos temas |
+| `src/Temas.cs` | Tabela de temas e cores |
+| `src/Fonte.cs` | Serviço monitorado e ritmo de consulta |
 | `src/Consulta.cs` | Localiza e executa os programas |
 | `src/Uso.cs` | Interpreta respostas, cálculos e textos |
 | `src/Config.cs` | Preferências e leitura salva |
 | `src/Painel.cs`, `Ajustes.cs`, `Sobre.cs` | Detalhes, configurações, sobre |
-| `src/Camada.cs` | Base de janela desenhada |
-| `testes/` | Testes de leitura e textos |
+| `src/Camada.cs`, `Nativo.cs`, `CoresMenu.cs` | Janela desenhada, Windows, menu |
+| `testes/` | Testes automatizados |
 
-Rodar os testes (na raiz):
+Rodar os testes: `testar.cmd`.
 
-```bat
-%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /r:System.Web.Extensions.dll /out:testes\Testes.exe testes\Testes.cs src\Uso.cs
-testes\Testes.exe
-```
+Publicar versão: atualize `CHANGELOG.md` e a versão em `src/Widget.cs`, depois envie a tag `vX.Y.Z`.
 
 Sugestões e correções: abra uma *issue* ou *pull request*.
 

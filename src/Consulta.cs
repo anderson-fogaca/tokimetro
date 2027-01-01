@@ -159,9 +159,13 @@ namespace Tokimetro
             using (Processo p = new Processo(programa, "--safe-mode -p \"/usage\" --no-session-persistence", pasta))
             {
                 p.FecharEntrada();
-                Leitura l = Interprete.Ler(p.LerTudo(), DateTime.Now);
-                // Sem linhas de limite (sem login, por exemplo): nunca tratar como 0%.
-                return l == null ? new Resultado(Situacao.SemLogin) : new Resultado(l);
+                string saida = p.LerTudo();
+                Leitura l = Interprete.Ler(saida, DateTime.Now);
+                // Sem linhas de limite: nunca tratar como 0%.
+                if (l != null) return new Resultado(l);
+                if (Interprete.PedeLogin(saida)) return new Resultado(Situacao.SemLogin);
+                Config.RegistrarErro("Claude: saída do /usage não reconhecida (" + saida.Length + " caracteres).");
+                return new Resultado(Situacao.Falhou);
             }
         }
 
@@ -172,7 +176,7 @@ namespace Tokimetro
             using (Processo p = new Processo(programa, "app-server", pasta))
             {
                 p.Enviar("{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":" +
-                    "{\"name\":\"tokimetro\",\"title\":\"Tokimetro\",\"version\":\"1.1.0\"}}}");
+                    "{\"name\":\"tokimetro\",\"title\":\"Tokimetro\",\"version\":\"" + Sobre.Versao + "\"}}}");
                 if (InterpreteCodex.Objeto(Resposta(p, 1), "result") == null) return new Resultado(Situacao.Falhou);
                 p.Enviar("{\"method\":\"initialized\"}");
                 p.Enviar("{\"id\":2,\"method\":\"account/rateLimits/read\"}");

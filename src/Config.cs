@@ -20,8 +20,8 @@ namespace Tokimetro
         public bool MostrarClaude = true;           // pelo menos um dos dois fica visível
         public bool MostrarCodex = true;
         public bool OcultarTelaCheia = true;
-        public string Visual = "barras";            // barras, aneis, duplo, linha, preenchido, lateral, espelhado, solido, vidro, vertical, gomos, contorno, relogio, saldo, micro, entalhe, gemeos, bolhas, torre, puro, sublinhado ou marca
-        public string Cor = "escuro";               // escuro, claro, windows, meianoite, papel, contraste, grafite ou nevoa
+        public string Visual = "barras";            // ids em Temas.cs
+        public string Cor = "escuro";               // ids em Temas.cs
 
         // Cor resolvida: no modo "windows", segue a cor dos aplicativos.
         public bool Claro
@@ -50,15 +50,28 @@ namespace Tokimetro
         }
 
         // Último erro inesperado, para diagnóstico.
-        public static void RegistrarErro(object erro)
+        public static void RegistrarErro(object erro) { RegistrarErro(erro, PastaPadrao); }
+
+        // Acumula os erros; acima de 64 KB ficam só os mais recentes.
+        public static void RegistrarErro(object erro, string pasta)
         {
-            try { File.WriteAllText(Path.Combine(PastaPadrao, "erro.txt"), DateTime.Now + "\r\n" + erro); }
+            const int Limite = 64 * 1024;
+            try
+            {
+                string arquivo = Path.Combine(pasta, "erro.txt");
+                string texto = File.Exists(arquivo) ? File.ReadAllText(arquivo) : "";
+                texto += DateTime.Now + "\r\n" + erro + "\r\n\r\n";
+                if (texto.Length > Limite) texto = texto.Substring(texto.Length - Limite);
+                File.WriteAllText(arquivo, texto);
+            }
             catch (Exception) { }
         }
 
-        public Config()
+        public Config() : this(PastaPadrao) { }
+
+        public Config(string pasta)
         {
-            Pasta = PastaPadrao;
+            Pasta = pasta;
             Directory.CreateDirectory(Pasta);
             try { File.Delete(Path.Combine(Pasta, "ultima-leitura.txt")); } catch (Exception) { }   // versão 1.0
             try
@@ -78,13 +91,8 @@ namespace Tokimetro
                     if (k == "mostrar-claude") MostrarClaude = v != "0";
                     if (k == "mostrar-codex") MostrarCodex = v != "0";
                     if (k == "tela-cheia") OcultarTelaCheia = v != "0";
-                    if (k == "tema" && (v == "aneis" || v == "duplo" || v == "linha" ||
-                        v == "preenchido" || v == "lateral" || v == "espelhado" ||
-                        v == "solido" || v == "vidro" || v == "vertical" ||
-                        v == "gomos" || v == "contorno" || v == "relogio" ||
-                        v == "saldo" || v == "micro" || v == "entalhe" || v == "gemeos" || v == "bolhas" || v == "torre" || v == "puro" || v == "sublinhado" || v == "marca")) Visual = v;
-                    if (k == "cor" && (v == "claro" || v == "windows" ||
-                        v == "meianoite" || v == "papel" || v == "grafite" || v == "contraste" || v == "nevoa")) Cor = v;
+                    if (k == "tema") Visual = global::Tokimetro.Visual.Achar(v).Id;
+                    if (k == "cor" && global::Tokimetro.Visual.ExisteCor(v)) Cor = v;
                     if (k == "claude") Claude = v;
                     if (k == "codex") Codex = v;
                 }

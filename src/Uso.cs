@@ -55,6 +55,15 @@ namespace Tokimetro
             @"(?<h>\d{1,2})(?::(?<m>\d{2}))?\s*(?<ap>am|pm)(?:\s*\((?<fuso>[^)]+)\))?",
             RegexOptions.IgnoreCase);
 
+        // Sem linhas de limite: só é falta de login se a saída disser isso.
+        // Qualquer outra coisa (formato novo, erro) conta como falha.
+        public static bool PedeLogin(string texto)
+        {
+            return !string.IsNullOrEmpty(texto) && Regex.IsMatch(texto,
+                @"/login|not logged in|log\s?in to|invalid api key|authentication|estimated cost|total cost",
+                RegexOptions.IgnoreCase);
+        }
+
         // Devolve null quando a saída não traz nenhum limite.
         public static Leitura Ler(string texto, DateTime agora)
         {
