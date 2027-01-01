@@ -14,7 +14,7 @@ Sessão de 5 h e semana, sem abrir site nem terminal.
 
 [Telas](#-telas) · [Instalar](#-instalação) · [Usar](#️-como-usar) · [Temas](#-temas-e-cores) · [Ajuda](#-problemas-comuns)
 
-<sub>Imagem ilustrativa · Projeto independente, sem vínculo com Anthropic ou OpenAI</sub>
+<sub>Projeto independente, sem vínculo com Anthropic ou OpenAI</sub>
 
 </div>
 
