@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Tokímetro")]
-[assembly: System.Reflection.AssemblyVersion("1.9.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.10.0.0")]
 
 namespace Tokimetro
 {
@@ -71,7 +71,8 @@ namespace Tokimetro
         readonly System.Windows.Forms.Timer animacao = new System.Windows.Forms.Timer();
         readonly Stopwatch fora = new Stopwatch(), transicao = new Stopwatch();
         readonly ContextMenuStrip menu = new ContextMenuStrip();
-        readonly ToolStripMenuItem itemMostrar, itemClaude, itemCodex, itemTopo, itemInicio, itemTelaCheia;
+        readonly ToolStripMenuItem itemMostrar, itemClaude, itemCodex, itemTopo, itemInicio, itemTelaCheia, itemAvisar, itemBaixar;
+        DateTime proximaChecagem = DateTime.MinValue;
 
         readonly Fonte claude = new Fonte(), codex = new Fonte();
         readonly Painel painel;
@@ -176,6 +177,18 @@ namespace Tokimetro
                 }
             });
             menu.Items.Add(itemInicio);
+            itemAvisar = new ToolStripMenuItem("Avisar novas versões", null, delegate
+            {
+                config.AvisarVersao = !config.AvisarVersao;
+                config.Salvar();
+                proximaChecagem = DateTime.MinValue;
+                if (!config.AvisarVersao) itemBaixar.Visible = false;
+                else VerificarVersao();
+            });
+            menu.Items.Add(itemAvisar);
+            itemBaixar = new ToolStripMenuItem("Baixar versão nova", null, delegate { AbrirDownload(); });
+            itemBaixar.Visible = false;
+            menu.Items.Add(itemBaixar);
             menu.Items.Add(new ToolStripSeparator());
             ToolStripItem itemSobre = menu.Items.Add("Sobre o app", null, delegate { AbrirSobre(); });
             menu.Items.Add("Sair", null, delegate { saindo = true; Close(); });
@@ -192,12 +205,13 @@ namespace Tokimetro
                 itemTopo.Checked = config.NoTopo;
                 itemTelaCheia.Checked = config.OcultarTelaCheia;
                 itemInicio.Checked = config.IniciaComWindows;
+                itemAvisar.Checked = config.AvisarVersao;
             };
             menu.Opening += delegate { marcar(); };
             criarAjustes = delegate
             {
                 return new Ajustes(marcar, itemTema.DropDownItems, itemCor.DropDownItems,
-                    new ToolStripMenuItem[] { itemClaude, itemCodex, itemTopo, itemTelaCheia, itemInicio },
+                    new ToolStripMenuItem[] { itemClaude, itemCodex, itemTopo, itemTelaCheia, itemInicio, itemAvisar },
                     new ToolStripItem[] { itemCentralizar, itemAtualizar, itemSobre });
             };
             // Devolve o foco ao aplicativo que o usuário estava usando.
@@ -231,6 +245,7 @@ namespace Tokimetro
             {
                 if (e.Button == MouseButtons.Left) Alternar();
             };
+            bandeja.BalloonTipClicked += delegate { AbrirDownload(); };
             AtualizarBandeja();
             bandeja.Visible = true;
 
@@ -254,6 +269,36 @@ namespace Tokimetro
                     return new Bitmap(original);
             }
             catch (Exception) { return null; }
+        }
+
+        // No máximo uma consulta por dia, e só se o usuário ligou o aviso.
+        void VerificarVersao()
+        {
+            if (!config.AvisarVersao || DateTime.Now < proximaChecagem) return;
+            proximaChecagem = DateTime.Now.AddHours(24);
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                string nova = Atualizacao.Consultar(typeof(Widget).Assembly.GetName().Version);
+                if (nova == null) return;
+                try
+                {
+                    BeginInvoke((MethodInvoker)delegate
+                    {
+                        if (!config.AvisarVersao) return;
+                        itemBaixar.Text = "Baixar versão " + nova;
+                        itemBaixar.Visible = true;
+                        bandeja.ShowBalloonTip(8000, "Tokímetro " + nova, "Versão nova disponível. Clique para baixar.",
+                            ToolTipIcon.Info);
+                    });
+                }
+                catch (InvalidOperationException) { }    // janela já fechada
+            });
+        }
+
+        void AbrirDownload()
+        {
+            try { Process.Start(Atualizacao.Pagina); }
+            catch (Exception e) { Config.RegistrarErro(e); }
         }
 
         void MudarTema(string visual)
@@ -485,6 +530,7 @@ namespace Tokimetro
 
         void Pulsar()
         {
+            VerificarVersao();
             DateTime agora = DateTime.Now;
             foreach (Fonte f in Visiveis()) if (f.Vencida(agora)) Consultar(f);
             Repintar();

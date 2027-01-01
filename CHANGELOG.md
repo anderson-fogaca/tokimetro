@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.10.0
+
+### Adicionado
+- Aviso opcional de versão nova (desligado por padrão).
+- Release com notas do CHANGELOG e conferência da versão.
+
+### Corrigido
+- Aviso de login vindo pela saída de erro é reconhecido.
+- `config.txt` e última leitura gravados de forma atômica.
+
+### Interno
+- Executável menor: ícone comprimido, sem cópia dupla.
+- GitHub Actions atualizadas e Dependabot.
+
 ## 1.9.0
 
 ### Adicionado

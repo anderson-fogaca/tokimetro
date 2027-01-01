@@ -6,7 +6,7 @@
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge)
 ![C#](https://img.shields.io/badge/C%23-.NET%204.8-512BD4?style=for-the-badge)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.9.0-d97757?style=for-the-badge)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.10.0-d97757?style=for-the-badge)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3fb6a0?style=for-the-badge)](LICENSE)
 
 **Widget flutuante que mostra quanto você já usou do Claude e do ChatGPT / Codex.**<br>
@@ -138,6 +138,7 @@ O repositório não inclui os logotipos das marcas. Sem eles, o widget mostra í
 | Sempre no topo | Mantém sobre outras janelas |
 | Ocultar em tela cheia | Some em jogos e vídeos |
 | Iniciar com o Windows | Abre no login |
+| Avisar novas versões | Opcional, desligado por padrão |
 | Sobre o app | Versão, build e autor |
 | Sair | Fecha o programa |
 
@@ -211,6 +212,7 @@ O formato do `/usage` não é documentado e o `app-server` é experimental: uma 
 
 - O Tokímetro não lê senha nem token; cada programa usa o próprio login.
 - Não tem telemetria nem servidor próprio.
+- Com **Avisar novas versões** ligado, consulta o GitHub uma vez por dia. Desligado (padrão), não acessa a rede por conta própria.
 - Dados locais em `%LOCALAPPDATA%\Tokimetro`: preferências, posição, última leitura e `erro.txt`.
 - "Iniciar com o Windows" grava uma entrada em `HKCU\...\CurrentVersion\Run`.
 
@@ -252,6 +254,7 @@ C# com WinForms, sem dependências externas.
 | `src/Consulta.cs` | Localiza e executa os programas |
 | `src/Uso.cs` | Interpreta respostas, cálculos e textos |
 | `src/Config.cs` | Preferências e leitura salva |
+| `src/Atualizacao.cs` | Aviso opcional de versão nova |
 | `src/Painel.cs`, `Ajustes.cs`, `Sobre.cs` | Detalhes, configurações, sobre |
 | `src/Camada.cs`, `Nativo.cs`, `CoresMenu.cs` | Janela desenhada, Windows, menu |
 | `testes/` | Testes automatizados |

@@ -27,6 +27,7 @@ namespace Tokimetro
         const int LimiteMs = 30000;
         readonly Process p;
         readonly Stopwatch relogio = Stopwatch.StartNew();
+        readonly StringBuilder erros = new StringBuilder();
 
         public Processo(string programa, string argumentos, string pasta)
         {
@@ -49,7 +50,11 @@ namespace Tokimetro
             i.RedirectStandardError = true;
             i.StandardOutputEncoding = Encoding.UTF8;
             p = Process.Start(i);
-            p.ErrorDataReceived += delegate { };    // esvazia para não travar o programa
+            // Esvazia para não travar o programa; o começo fica guardado para diagnóstico.
+            p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
+            {
+                lock (erros) if (e.Data != null && erros.Length < 16000) erros.AppendLine(e.Data);
+            };
             p.BeginErrorReadLine();
         }
 
@@ -69,6 +74,13 @@ namespace Tokimetro
         public void FecharEntrada() { p.StandardInput.Close(); }
         public string LerLinha() { return Esperar(p.StandardOutput.ReadLineAsync()); }
         public string LerTudo() { return Esperar(p.StandardOutput.ReadToEndAsync()); }
+
+        public string LerErros()
+        {
+            // A espera sem prazo, depois da saída, entrega o restante das linhas.
+            if (p.WaitForExit(3000)) p.WaitForExit();
+            lock (erros) return erros.ToString();
+        }
 
         public void Dispose()
         {
@@ -163,7 +175,8 @@ namespace Tokimetro
                 Leitura l = Interprete.Ler(saida, DateTime.Now);
                 // Sem linhas de limite: nunca tratar como 0%.
                 if (l != null) return new Resultado(l);
-                if (Interprete.PedeLogin(saida)) return new Resultado(Situacao.SemLogin);
+                // O aviso de login pode vir pela saída de erro.
+                if (Interprete.PedeLogin(saida + "\n" + p.LerErros())) return new Resultado(Situacao.SemLogin);
                 Config.RegistrarErro("Claude: saída do /usage não reconhecida (" + saida.Length + " caracteres).");
                 return new Resultado(Situacao.Falhou);
             }

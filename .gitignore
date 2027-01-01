@@ -1,5 +1,6 @@
 # Build
 *.exe
+*.novo
 
 # Histórico local, fora do repositório
 _arquivo/

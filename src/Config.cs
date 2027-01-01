@@ -20,6 +20,7 @@ namespace Tokimetro
         public bool MostrarClaude = true;           // pelo menos um dos dois fica visível
         public bool MostrarCodex = true;
         public bool OcultarTelaCheia = true;
+        public bool AvisarVersao;                    // desligado: sem acesso à rede
         public string Visual = "barras";            // ids em Temas.cs
         public string Cor = "escuro";               // ids em Temas.cs
 
@@ -91,6 +92,7 @@ namespace Tokimetro
                     if (k == "mostrar-claude") MostrarClaude = v != "0";
                     if (k == "mostrar-codex") MostrarCodex = v != "0";
                     if (k == "tela-cheia") OcultarTelaCheia = v != "0";
+                    if (k == "avisar-versao") AvisarVersao = v == "1";
                     if (k == "tema") Visual = global::Tokimetro.Visual.Achar(v).Id;
                     if (k == "cor" && global::Tokimetro.Visual.ExisteCor(v)) Cor = v;
                     if (k == "claude") Claude = v;
@@ -115,11 +117,25 @@ namespace Tokimetro
             l.Add("mostrar-claude=" + (MostrarClaude ? "1" : "0"));
             l.Add("mostrar-codex=" + (MostrarCodex ? "1" : "0"));
             l.Add("tela-cheia=" + (OcultarTelaCheia ? "1" : "0"));
+            l.Add("avisar-versao=" + (AvisarVersao ? "1" : "0"));
             l.Add("tema=" + Visual);
             l.Add("cor=" + Cor);
             l.Add("claude=" + Claude);
             l.Add("codex=" + Codex);
-            try { File.WriteAllLines(Arquivo, l.ToArray()); } catch (Exception) { }
+            Gravar(Arquivo, string.Join(Environment.NewLine, l.ToArray()) + Environment.NewLine);
+        }
+
+        // Grava ao lado e troca de uma vez: queda no meio não deixa arquivo pela metade.
+        static void Gravar(string arquivo, string texto)
+        {
+            try
+            {
+                string novo = arquivo + ".novo";
+                File.WriteAllText(novo, texto);
+                if (File.Exists(arquivo)) File.Replace(novo, arquivo, null);
+                else File.Move(novo, arquivo);
+            }
+            catch (Exception) { }
         }
 
         // Primeira linha: quando. Depois, uma janela por linha: minutos;percentual;reinício.
@@ -131,7 +147,7 @@ namespace Tokimetro
             foreach (Janela j in l.Janelas)
                 b.AppendLine(j.Duracao.TotalMinutes.ToString(c) + ";" + j.Percentual.ToString(c) + ";" +
                     (j.Reinicio.HasValue ? j.Reinicio.Value.ToString("s", c) : ""));
-            try { File.WriteAllText(ArquivoLeitura(fonte), b.ToString()); } catch (Exception) { }
+            Gravar(ArquivoLeitura(fonte), b.ToString());
         }
 
         public Leitura CarregarLeitura(string fonte)

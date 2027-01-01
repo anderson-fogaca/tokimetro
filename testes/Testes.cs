@@ -147,6 +147,10 @@ static class Testes
             Config d = new Config(pasta);
             Igual("config inválida", d.Visual + " " + d.Cor + " " + d.X.HasValue + " " + d.MostrarClaude, "barras escuro False True");
 
+            a.AvisarVersao = true; a.Salvar(); a.Salvar();
+            Igual("aviso gravado", new Config(pasta).AvisarVersao, true);
+            Igual("sem sobra temporária", System.IO.Directory.GetFiles(pasta, "*.novo").Length, 0);
+
             Config.RegistrarErro("primeiro", pasta);
             Config.RegistrarErro("segundo", pasta);
             string erros = System.IO.File.ReadAllText(System.IO.Path.Combine(pasta, "erro.txt"));
@@ -156,6 +160,14 @@ static class Testes
                 System.IO.File.ReadAllText(System.IO.Path.Combine(pasta, "erro.txt")).Length, 64 * 1024);
         }
         finally { System.IO.Directory.Delete(pasta, true); }
+
+        // Aviso de versão.
+        Version v19 = new Version("1.9.0.0");
+        Igual("versão nova", Atualizacao.VersaoNova("{\"tag_name\":\"v1.10.0\"}", v19), "1.10.0");
+        Igual("mesma versão", Atualizacao.VersaoNova("{\"tag_name\":\"v1.9.0\"}", v19), null);
+        Igual("versão antiga", Atualizacao.VersaoNova("{\"tag_name\":\"v1.8.0\"}", v19), null);
+        Igual("tag estranha", Atualizacao.VersaoNova("{\"tag_name\":\"nightly\"}", v19), null);
+        Igual("resposta inválida", Atualizacao.VersaoNova("<html>", v19), null);
 
         Console.WriteLine(total - falhas + " de " + total + " testes passaram");
         return falhas == 0 ? 0 : 1;

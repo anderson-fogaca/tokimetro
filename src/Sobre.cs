@@ -29,7 +29,7 @@ namespace Tokimetro
             {
                 using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icone"))
                     if (s != null)
-                        using (Icon i = new Icon(s, 128, 128)) icone = i.ToBitmap();
+                        using (Image i = Image.FromStream(s)) icone = new Bitmap(i);
             }
             catch (Exception) { }
         }
