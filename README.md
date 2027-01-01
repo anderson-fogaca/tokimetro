@@ -34,7 +34,7 @@ Sessão de 5 h e semana, sem abrir site nem terminal.
 
 **Widget no topo da tela**
 
-<img src="docs/tela-widget.jpg" alt="Widget Tokímetro com consumo do Claude e do Codex" width="322">
+<img src="docs/tela-widget.jpg" alt="Widget Tokímetro com consumo do Claude e do Codex" width="428">
 
 **Detalhes ao passar o mouse**
 
@@ -44,7 +44,7 @@ Sessão de 5 h e semana, sem abrir site nem terminal.
 
 <img src="docs/tela-configuracoes.jpg" alt="Janela de configurações" width="540">
 
-<sub>Capturas reais, com ícones locais opcionais. Sem eles, o widget usa ícones próprios.</sub>
+<sub>Capturas reais, tema Barras, cor Claro.</sub>
 
 </div>
 
