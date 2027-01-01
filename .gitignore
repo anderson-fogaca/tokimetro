@@ -1,0 +1,14 @@
+# Build
+*.exe
+
+# Histórico local, fora do repositório
+_arquivo/
+_backup-*/
+Claude outputs/
+
+# Logotipos de terceiros (uso local)
+logo-claude.png
+logo-codex.png
+
+# Notas internas
+PLANO.md
